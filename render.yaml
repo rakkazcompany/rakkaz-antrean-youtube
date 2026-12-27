@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: rakkaz-cabang-render
+    runtime: python
+    plan: free
+    buildCommand: "true"
+    startCommand: "python3 bot-cabang.py"
+    envVars:
+      - key: NAMA_CABANG
+        value: render-bot
+      - key: PYTHON_VERSION
+        value: "3.12.0"
+# Catatan n8n kecil: ganti runtime docker image n8nio/n8n, database luar
+# (Neon/Supabase gratis) lewat DB_TYPE=postgresdb, WEBHOOK_URL alamat Render.
+# RAM free 512 MB, tidur 15 menit nganggur, berkas lokal hilang.
