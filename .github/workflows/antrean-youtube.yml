@@ -1,0 +1,38 @@
+name: Antrean YouTube RAKKAZ
+# Render/transkrip per job di repo publik kantor. Tanpa kredensial,
+# tanpa data pribadi/pelanggan: masukan hanya berkas antrean/ di repo.
+on:
+  workflow_dispatch:
+    inputs:
+      tugas:
+        description: "render-uji atau transkrip"
+        required: true
+        default: "render-uji"
+  push:
+    paths: ["antrean/**"]
+jobs:
+  kerja:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pasang ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Render uji 720p
+        if: ${{ inputs.tugas == 'render-uji' || github.event_name == 'push' }}
+        run: |
+          mkdir -p hasil
+          ffmpeg -y -f lavfi -i testsrc2=size=1280x720:rate=30 -t 10 \
+            -c:v libx264 -preset slow -pix_fmt yuv420p hasil/render-uji-720p.mp4
+          ffprobe -v error -show_entries format=duration,size \
+            -of default=noprint_wrappers=1 hasil/render-uji-720p.mp4 | tee hasil/bukti.txt
+      - name: Transkrip faster-whisper
+        if: ${{ inputs.tugas == 'transkrip' }}
+        run: |
+          pip install -q faster-whisper
+          python3 transkrip.py antrean/audio.wav hasil/transkrip.srt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hasil-antrean-youtube
+          path: hasil/
+          retention-days: 14
